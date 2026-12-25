@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex index.php
+Require ip 127.0.0.1 ::1
+<FilesMatch "(?i)^(?!index\.php$|app\.css$|app\.js$).+">
+    Require all denied
+</FilesMatch>

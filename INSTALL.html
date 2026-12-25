@@ -1,0 +1,53 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือ HIS Connect OPD สำหรับ HOSxP XE</title>
+<style>
+@page{size:A4;margin:2cm 2cm 2cm 2.5cm}body{max-width:820px;margin:auto;padding:3%;font:14pt/1.3 "TH SarabunPSK","TH Sarabun New",Tahoma,sans-serif;color:#17384e}
+h1{font-size:18pt;border-top:5px solid #147367;padding-top:12px}h2{font-size:16pt;color:#00685e;margin-bottom:.3em}p,ol,ul{margin-top:.3em}li{margin-bottom:6px}aside{padding:14px;background:#e6f6f2;border-left:4px solid #00756a}code,pre{font:10pt/1.45 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#eef4f7;padding:12px}a{color:#00568a}table{border-collapse:collapse;font-size:13pt}td,th{border:1px solid #9db7c4;text-align:left;padding:8px;vertical-align:top}th{background:#e5f1f4}tr{break-inside:avoid}h2{break-after:avoid}@media print{section{break-before:page}body{padding:0}}
+</style>
+<h1>คู่มือติดตั้ง HIS Connect OPD บน Windows</h1>
+<aside><b>สำหรับ HOSxP XE เท่านั้น</b> • เจ้าหน้าที่ IT โรงพยาบาล<br>เลือกวันและกดส่งเองผ่านเครื่องที่ติดตั้ง ระบบส่งเฉพาะ opd_visit และ opd_visit_timestamp ไม่มีการตั้งเวลาส่ง</aside>
+<h2>1. เตรียมเครื่องและสิทธิ์</h2>
+<p>ใช้เครื่องที่จำกัดผู้เข้าใช้งาน โปรแกรมไม่มีหน้าล็อกอินแยก เปิดจาก localhost เท่านั้น เตรียมบัญชี HOSxP XE แบบอ่านอย่างเดียว รหัสโรงพยาบาล และ API Key กับ Secret Key ของหน่วยงานจาก HIS Connect Admin ตรวจสอบรุ่นฐานข้อมูลและชื่อฟิลด์ก่อนใช้ Query อ้างอิง MariaDB 11.8</p>
+<h2>2. ติดตั้ง XAMPP</h2>
+<ol><li>ดาวน์โหลด <a href="https://www.apachefriends.org/download.html">XAMPP for Windows จาก Apache Friends</a> เลือกรุ่น PHP 8.2 ติดตั้ง Apache และ PHP ตัวอย่างใช้ <code>C:\xampp</code> หากใช้ไดรฟ์อื่นให้เปลี่ยนตามจริง</li>
+<li>เปิด XAMPP Control Panel กด Start ที่ Apache แล้วเปิด <a href="http://localhost/">http://localhost/</a> หากฐาน HOSxP XE อยู่บนเซิร์ฟเวอร์เดิม ไม่ต้องเปิด MySQL ของ XAMPP</li>
+<li>แตก ZIP ให้ได้โครงสร้างด้านล่าง ระวังโฟลเดอร์ซ้อนชั้น หากดาวน์โหลดจาก GitHub ให้เปลี่ยนชื่อโฟลเดอร์ที่ลงท้ายด้วย -master เป็น his-connect-opd</li></ol>
+<pre>C:\xampp\
+  apache\
+  htdocs\
+  php\php.exe
+  his-connect-opd\
+    install.cmd
+    install.php
+    app\.htaccess
+    config.his.inc.example
+    check-hosxp.sql</pre>
+<h2>3. สร้างโปรแกรมและทะเบียนใหม่</h2>
+<p>ดับเบิลคลิก <code>install.cmd</code> ในโฟลเดอร์ his-connect-opd เมื่อเห็นข้อความ “HOSxP XE installed” เปิด <a href="http://localhost/his_connect_api/index.php?config">หน้าตั้งค่าโรงพยาบาล</a> หากเว็บใช้พอร์ตอื่นให้เพิ่มพอร์ตหลัง localhost</p>
+<p>โปรแกรมเว็บอยู่ที่ <code>htdocs\his_connect_api</code> ส่วน <code>his-connect-data</code> อยู่ข้าง htdocs และเก็บ config.his.inc กับ dispatch.sqlite ที่สร้างขึ้นใหม่ ให้บัญชีที่รัน Apache อ่านและเขียนเฉพาะส่วนข้อมูลตามความจำเป็น</p>
+<aside>หากพบ Existing app or data ให้หยุดและสำรองระบบเดิม ห้ามลบทะเบียนเพื่อให้ติดตั้งผ่าน ชุดนี้ใช้สำหรับติดตั้งใหม่เท่านั้น ห้ามวางทั้ง ZIP หรือโฟลเดอร์ข้อมูลใน htdocs</aside>
+<section><h1>ตั้งค่าผ่านหน้าเว็บทั้ง 6 หมวด</h1>
+<p>เปิด <a href="http://localhost/his_connect_api/">หน้าหลัก</a> แล้วกด <b>ตั้งค่าโรงพยาบาล</b> ด้านขวาบน ใช้โปรแกรม SQL ภายในโรงพยาบาลเปิด <a href="check-hosxp.sql">check-hosxp.sql</a> เปลี่ยนวันที่ตัวอย่างเป็นวันบริการจริงแบบ ค.ศ. แล้วรันทีละข้อ ข้อ 09 มีชื่อบัญชีผู้ใช้ ห้ามส่งต่อผลตรวจ</p>
+<table><tr><th>หมวด</th><th>ค่าที่ต้องตรวจและวิธีกรอก</th></tr>
+<tr><td>1. ลงทะเบียนและคิว</td><td>ข้อ 09–10 ตรวจ ovst.staff แล้วใส่ REGEXP ของตู้ เช่น smartq|kiosk ค่าที่ตรงจะได้ register_type 2 หากว่างจะเป็น 1 ทั้งหมด ข้อ 04–05 ตรวจคิวห้องยาและการเงินให้ต่างกัน ระบุรหัสกับชื่อจุดกลับบ้านตามจริงเพื่อหาเวลาสำรอง</td></tr>
+<tr><td>2. รหัสห้องส่งออก</td><td>ใช้ข้อ 01 และ 04–08 เทียบชื่อห้องกับ depcode สำหรับ DRUG, LAB, XRAY ช่องละรหัส หากว่างใช้จุดบริการเดิมหรือแผนกหลัก ห้ามนำเลขห้องภายในระบบ LAB หรือ X-ray มาแทนโดยไม่ตรวจสอบ เปิดรวม EKG เฉพาะเมื่อต้องการนับเป็น XRAY</td></tr>
+<tr><td>3. คัดกรองและจัดประเภท</td><td>ข้อ 01–03 ตรวจแผนกและประเภทการมาไม่ส่งออก คั่นด้วยจุลภาค เช่น 08,09 แผนกไม่ส่งออกจะตัดศูนย์นำหน้าให้อัตโนมัติ ช่องอื่นเก็บศูนย์เดิม ตรวจแผนก ER นอกเวลา Telemedicine รหัสนัดและประเภทอื่น กำหนดเวลาต่ำสุดและสูงสุดเป็นนาที ค่าเริ่มต้น 5–480 นาที</td></tr>
+<tr><td>4. สถานะ ovstost</td><td>ตรวจรหัสยกเลิก ฉุกเฉิน จบบริการ และผลการรักษา 4–8 จากทะเบียน ovstost ของโรงพยาบาล ค่าตั้งต้นเป็นตัวอย่าง ยืนยันกับผู้ดูแลก่อนบันทึก</td></tr>
+<tr><td>5. HOSxP XE</td><td>กรอกรหัสโรงพยาบาลให้ตรงกับ opdconfig.hospitalcode ระบุชื่อเซิร์ฟเวอร์หรือ IP พอร์ต ชื่อฐาน ผู้ใช้ และรหัสผ่านของบัญชีอ่านอย่างเดียว ใช้ utf8mb4 เปิด TLS และวางไฟล์ CA ของฐานข้อมูลชื่อ his-db-ca.pem ใน his-connect-data เพื่อยืนยันตัวตนเซิร์ฟเวอร์ หากไม่มีไฟล์นี้โปรแกรมจะไม่ตรวจใบรับรองฐานข้อมูล</td></tr>
+<tr><td>6. MOPH</td><td>ใช้ปลายทาง Production ที่กำหนด กรอก API Key และ Secret Key ของตนเอง กำหนดเวลารอเป็นมิลลิวินาที เช่น 15000 เท่ากับ 15 วินาที ขนาดชุด 1–100 Visit ไม่เกิน 4 MiB ก่อนบีบอัด</td></tr></table>
+<p>กด <b>บันทึกการตั้งค่า</b> ครั้งแรกต้องกรอก Key ทั้งสองช่อง ครั้งต่อไปเว้นรหัสผ่านและ Key ว่างเพื่อรักษาค่าเดิม การบันทึกค่าจะไม่ส่งข้อมูลและยังไม่ได้ทดสอบสิทธิ์ปลายทาง</p></section>
+<section><h1>ตรวจรับก่อนส่งและการใช้งานรายวัน</h1>
+<h2>4. ทดสอบในเครื่อง</h2>
+<ol><li>เลือกวันปิดงานแล้ว กด <b>ทดสอบในเครื่อง</b> โดยไม่ต้องเลือกดาวน์โหลด JSON ตรวจจำนวน Visit, Timestamp และจำนวนชุดเทียบ HOSxP XE โปรแกรมจะไม่ขอ Token ในขั้นนี้</li>
+<li>ตรวจแผนกและประเภทการมาที่ต้องการยกเว้น เวลาห้องยา การเงิน LAB และ XRAY ระบบรวม OPD และ ER ตัด Admit, Refer Out, ยกเลิก และ Visit ที่ไม่มี Timestamp ผ่านเกณฑ์</li>
+<li>ตรวจประวัติการส่งจากทุกระบบก่อนกำหนดวันเริ่มต้น ทะเบียนเครื่องใหม่ไม่รู้ว่าเครื่องอื่นเคยส่งวันใดแล้ว ให้กำหนดเครื่องส่งหลักเพียงเครื่องเดียว</li></ol>
+<h2>5. ส่งจริงเมื่อได้รับอนุญาต</h2>
+<p>เลือกวัน กด <b>ส่งจริงครั้งแรก</b> สำหรับวันที่ไม่มีประวัติ หรือ <b>ส่งเฉพาะ VN ที่ยังไม่ได้ส่ง</b> สำหรับรายการค้าง ตรวจวันที่และยอดก่อนยืนยัน บันทึกผลตรวจในพื้นที่ที่โรงพยาบาลกำหนด ห้ามนำ JSON หรือภาพที่มี VN ไปแจกต่อ</p>
+<p>ตอบรับตาม VN หมายถึงปลายทางคืนเลขอ้างอิงตรงกัน แต่ยังไม่ยืนยันการบันทึกรายแถว เมื่อ Timeout หรือ HTTP 502 ให้ตรวจปลายทางก่อนใช้เมนูส่งซ้ำ อาจเกิด Timestamp ซ้ำได้ การปิด Token แยกจากผลบันทึก Visit</p>
+<h2>6. แก้ปัญหาและสำรองข้อมูล</h2>
+<ul><li>Apache เปิดไม่ได้ ตรวจพอร์ตและ Apache Logs ตาม <a href="https://www.apachefriends.org/faq_windows.html">คู่มือ XAMPP Windows</a> หากเปิด visit.sql ผ่านเว็บแล้วเห็นเนื้อหา ให้หยุดใช้งานและตรวจว่า Apache อ่าน .htaccess และจำกัดการเข้าถึงแล้ว</li>
+<li>ตัวติดตั้งแจ้งขาดส่วนขยาย ให้ตรวจ <code>php\php.ini</code> และ <code>php\php.exe -m</code> ต้องมี pdo_mysql, pdo_sqlite, curl, mbstring, openssl และ zlib แล้วเริ่ม Apache ใหม่</li>
+<li>หาก Query ไม่ผ่าน ให้ตรวจการเชื่อมต่อ ฐานข้อมูล สิทธิ์ SELECT และโครงสร้างตารางของรุ่นที่ติดตั้ง การปิด EKG ไม่ได้ทำให้ข้ามการตรวจชื่อตารางของ SQL</li>
+<li>หยุดส่งก่อนสำรองทั้งโฟลเดอร์ his-connect-data เก็บอย่างจำกัดสิทธิ์ ห้ามแชร์ config.his.inc, dispatch.sqlite, Log, ไฟล์ CA หรือข้อมูลผู้ป่วย ใช้ ZIP ต้นฉบับสำหรับแจกจ่ายเสมอ</li></ul>
+</section></html>

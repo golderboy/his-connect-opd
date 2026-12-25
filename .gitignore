@@ -1,0 +1,11 @@
+config.his.inc
+*.sqlite*
+*.log
+*.lock
+*.pem
+*.zip
+*.csv
+API.txt
+.env*
+his-connect-data/
+output/
